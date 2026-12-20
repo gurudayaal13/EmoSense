@@ -1,0 +1,43 @@
+# Python environments and generated files
+.venv/
+venv/
+ENV/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Node.js and Next.js generated files
+node_modules/
+.next/
+out/
+build/
+dist/
+coverage/
+*.tsbuildinfo
+.vercel/
+
+# Local environment files; keep safe example templates
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Temporary and local operating-system files
+*.tmp
+*.temp
+*.log
+*.swp
+*.swo
+*.bak
+*.orig
+*.rej
+*~
+.DS_Store
+Thumbs.db
+*.pem
