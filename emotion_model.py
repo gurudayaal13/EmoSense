@@ -16,9 +16,9 @@ EMOTION_LABELS = (
     "Disgust",
     "Fear",
     "Happy",
+    "Neutral",
     "Sad",
     "Surprise",
-    "Neutral",
 )
 INPUT_SIZE = (48, 48)
 MODEL_INPUT_SHAPE = (*INPUT_SIZE, 1)

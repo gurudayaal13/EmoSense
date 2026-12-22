@@ -4,7 +4,7 @@ const team = [
   { name: "Gurudayaal", role: "AI & Machine Learning" },
   { name: "Jeshwant", role: "Backend Development" },
   { name: "Jhon Livina", role: "Frontend / UI Design" },
-  { name: "Dhinesh", role: "Research, Documentation & Testing" },
+  { name: "Shan", role: "Research, Documentation & Testing" },
 ];
 
 export function TeamSection() {
