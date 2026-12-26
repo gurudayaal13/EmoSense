@@ -30,7 +30,9 @@ async function loadModel(): Promise<LiteRtModel> {
   if (!modelPromise) {
     modelPromise = (async () => {
       await loadLiteRt(WASM_URL);
-      return loadAndCompile(MODEL_URL);
+      // Use the WASM CPU accelerator explicitly. This avoids an automatic
+      // hardware delegate failing while compiling this legacy Keras model.
+      return loadAndCompile(MODEL_URL, { accelerator: "wasm" });
     })().catch((error: unknown) => {
       modelPromise = null;
       throw new Error(
