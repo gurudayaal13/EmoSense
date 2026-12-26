@@ -6,12 +6,14 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "prepare:offline": "node scripts/copy-offline-assets.mjs"
   },
   "dependencies": {
     "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "@litertjs/core": "^2.6.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
