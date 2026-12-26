@@ -8,7 +8,13 @@ This script does not overwrite the original H5 weights.
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+# When invoked as ``python tools/convert_model_tflite.py``, Python places the
+# tools directory (not the repository root) on sys.path.
+sys.path.insert(0, str(ROOT))
 
 import numpy as np
 import tensorflow as tf
@@ -16,7 +22,6 @@ import tensorflow as tf
 from emotion_model import load_emotion_model, INPUT_SIZE, EMOTION_LABELS
 
 
-ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SOURCE = ROOT / "models" / "emotion_model.h5"
 DEFAULT_OUTPUT = ROOT / "offline-app" / "assets" / "emotion_model.tflite"
 
