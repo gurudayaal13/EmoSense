@@ -3,9 +3,9 @@ export const EMOTION_LABELS = [
   "Disgust",
   "Fear",
   "Happy",
+  "Neutral",
   "Sad",
   "Surprise",
-  "Neutral",
 ] as const;
 
 export type EmotionLabel = (typeof EMOTION_LABELS)[number];
