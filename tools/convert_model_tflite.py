@@ -3,7 +3,8 @@
 Run from the repository root in the project's supported Python environment:
     python tools/convert_model_tflite.py
 
-This script does not overwrite the original H5 weights.
+This script does not overwrite the original H5 weights. The exported model
+uses a fixed batch size of 1 to match LiteRT.js tensor interop.
 """
 from __future__ import annotations
 
@@ -24,6 +25,7 @@ from emotion_model import load_emotion_model, INPUT_SIZE, EMOTION_LABELS
 
 DEFAULT_SOURCE = ROOT / "models" / "emotion_model.h5"
 DEFAULT_OUTPUT = ROOT / "offline-app" / "assets" / "emotion_model.tflite"
+FIXED_INPUT_SHAPE = (1, INPUT_SIZE[0], INPUT_SIZE[1], 1)
 
 
 def main() -> int:
@@ -45,13 +47,22 @@ def main() -> int:
     print(f"Loading original weights: {args.source}")
     model = load_emotion_model(args.source)
 
-    # The app preprocessing contract is grayscale 48x48, float32, normalized to [0, 1].
+    # The app processes one face at a time. Export a fixed batch dimension
+    # because LiteRT.js TFJS interop expects an exact ranked tensor type.
     rng = np.random.default_rng(2026)
-    sample = rng.random((1, INPUT_SIZE[0], INPUT_SIZE[1], 1), dtype=np.float32)
+    sample = rng.random(FIXED_INPUT_SHAPE, dtype=np.float32)
     keras_output = np.asarray(model(sample, training=False), dtype=np.float32)
 
-    print("Converting model to TensorFlow Lite (float32)...")
-    converter = tf.lite.TFLiteConverter.from_keras_model(model)
+    print("Converting model to TensorFlow Lite (float32, fixed batch size 1)...")
+
+    @tf.function(input_signature=[tf.TensorSpec(FIXED_INPUT_SHAPE, tf.float32)])
+    def serving_fn(images):
+        return model(images, training=False)
+
+    concrete_function = serving_fn.get_concrete_function()
+    converter = tf.lite.TFLiteConverter.from_concrete_functions(
+        [concrete_function], model
+    )
     converter.optimizations = []
     tflite_bytes = converter.convert()
 
@@ -60,8 +71,13 @@ def main() -> int:
     input_details = interpreter.get_input_details()
     output_details = interpreter.get_output_details()
 
-    if tuple(input_details[0]["shape"]) != (1, INPUT_SIZE[0], INPUT_SIZE[1], 1):
+    if tuple(input_details[0]["shape"]) != FIXED_INPUT_SHAPE:
         raise RuntimeError(f"Unexpected TFLite input shape: {input_details[0]['shape']}")
+    if tuple(input_details[0]["shape_signature"]) != FIXED_INPUT_SHAPE:
+        raise RuntimeError(
+            "TFLite input still has a dynamic batch dimension: "
+            f"{input_details[0]['shape_signature']}"
+        )
     if tuple(output_details[0]["shape"]) != (1, len(EMOTION_LABELS)):
         raise RuntimeError(f"Unexpected TFLite output shape: {output_details[0]['shape']}")
 
